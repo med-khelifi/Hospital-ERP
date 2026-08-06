@@ -1,44 +1,15 @@
-﻿using Dapper;
-using Hospital_ERP_Backend.Domain.Entities;
-using Hospital_ERP_Backend.Domain.Interfaces.Base;
-using Hospital_ERP_Backend.Infrastructure.Data;
+﻿using Hospital_ERP_Backend.Domain.Entities;
+using Hospital_ERP_Backend.Infrastructure.Repositories.Queries.Base;
 using Hospital_ERP_Backend.Infrastructure.Setting;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using System.Data;
 
-public class MedicationQueryRepository
-    : IBaseQueryRepository<Medication>
+namespace Hospital_ERP_Backend.Infrastructure.Repositories.Queries
 {
-    private readonly IDbConnection _connection;
-    private readonly MySetting _setting;
-
-    public MedicationQueryRepository(HospitalDbContext hospitalDbContext, IOptions<MySetting> setting)
+    internal class MedicationQueryRepository : BaseQueryRepository<Medication>
     {
-        _connection = hospitalDbContext.Database.GetDbConnection();
-        _setting = setting.Value;
-    }
+        protected override string GetAllSpName => "medications.SP_GetAllMedications";
+        protected override string GetByIdSpName => "medications.SP_GetMedicationById";
+        public MedicationQueryRepository(IOptions<MySetting> setting) : base(setting) { }
 
-    public async Task<Medication?> GetAsync(int id)
-    {
-        var parameters = new
-        {
-            id
-        };
-
-        return await _connection.QueryFirstOrDefaultAsync<Medication>(
-            "medication.SP_GetMedicationById", parameters, commandType: CommandType.StoredProcedure);
-    }
-
-    public async Task<IEnumerable<Medication>> GetAllAsync(int page)
-    {
-        var parameters = new
-        {
-            page,
-            rows = _setting.RowsPerPage
-        };
-
-        return await _connection.QueryAsync<Medication>("medication.SP_GetAllMedications",
-            parameters, commandType: CommandType.StoredProcedure);
     }
 }
